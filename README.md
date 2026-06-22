@@ -15,6 +15,7 @@
 |---|---|---|---|---|
 | 00 | `0_overview (1).pdf` | 课程简介、课程内容、教材、考核方式 | [`notes/00-overview.md`](notes/00-overview.md) | [`exam/00-overview-checklist.md`](exam/00-overview-checklist.md) |
 | 01 | `1_why_parallel (1).pdf` | 为什么要并行计算、串行性能瓶颈、并行系统、数据并行/任务并行、并行框架与术语 | [`notes/01-why-parallel.md`](notes/01-why-parallel.md) | [`exam/01-why-parallel-checklist.md`](exam/01-why-parallel-checklist.md) |
+| 02 | `2_parallel_hw_sw_part1(1).pdf` | 并行硬件和并行软件：von Neumann 架构、进程/线程/多任务、Cache、虚拟内存、ILP、硬件多线程、CPU/Core/Processor、并发与并行 | [`notes/02-parallel-hw-sw-part1.md`](notes/02-parallel-hw-sw-part1.md) | [`exam/02-parallel-hw-sw-part1-checklist.md`](exam/02-parallel-hw-sw-part1-checklist.md) |
 
 ## 课程总览
 
@@ -48,6 +49,23 @@
 - MPI、OpenMP、Pthreads、CUDA 与共享内存/分布式内存/混合系统的对应关系。
 - concurrent、parallel、distributed 三个术语的区别。
 
+第 2 讲 `2_parallel_hw_sw_part1(1).pdf` 是硬件/软件基础篇，需要重点掌握：
+
+- von Neumann architecture 中 CPU、main memory、interconnect 的关系，以及 von Neumann bottleneck。
+- CPU 的 control unit、ALU、register、program counter。
+- process 的定义、组成、独立地址空间，以及 thread、multitasking、time slice、forking、joining。
+- cache 的基本机制：cache line、局部性、L1/L2/L3、cache hit/miss。
+- cache 写策略：write-through、write-back、dirty line、write-allocate、write-around。
+- cache 映射：fully associative、direct mapped、n-way set associative、LRU，以及 16-line memory 到 4-line cache 的映射表。
+- 程序访问顺序对 cache 的影响，尤其是二维数组按行/按列访问差异。
+- virtual memory 的机制、swap space、page、virtual address、page table、TLB、page fault。
+- ILP 中 pipelining、multiple issue、static/dynamic scheduling、superscalar、speculation。
+- 7-stage 浮点加法流水线中 1000 次加法从 7000 ns 变为 1006 ns 的原因。
+- hardware multithreading 中 fine-grained、coarse-grained、SMT 的区别。
+- CPU / core / processor / multiprocessor / multicore / SMP 的层次关系。
+- 单进程可通过多线程运行在多个 core；单线程不能同时运行在多个 core，但可迁移并可利用 ILP。
+- concurrent 与 parallel 的区别：in progress at the same time vs executing simultaneously。
+
 ## 期末复习重点提醒
 
 - **期末考试占 60%**。
@@ -62,10 +80,12 @@ parallel-theory/
 ├── README.md
 ├── notes/
 │   ├── 00-overview.md
-│   └── 01-why-parallel.md
+│   ├── 01-why-parallel.md
+│   └── 02-parallel-hw-sw-part1.md
 └── exam/
     ├── 00-overview-checklist.md
-    └── 01-why-parallel-checklist.md
+    ├── 01-why-parallel-checklist.md
+    └── 02-parallel-hw-sw-part1-checklist.md
 ```
 
 ## 后续整理规范
