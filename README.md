@@ -19,6 +19,7 @@
 | 02b | `3_parallel_hw_sw_part2.pdf` | 并行硬件和并行软件：Flynn 分类法、SIMD/SIMT、MIMD 共享/分布式内存、MPP/COW、互连网络、Cache coherence、False sharing | [`notes/02-parallel-hw-sw-part2.md`](notes/02-parallel-hw-sw-part2.md) | [`exam/02-parallel-hw-sw-part2-checklist.md`](exam/02-parallel-hw-sw-part2-checklist.md) |
 | 03 | `03-MPI.pdf` | 用 MPI 进行分布式内存编程：MPI 基础、点对点通信、梯形积分、集合通信、数据分布、派生数据类型、性能评价、并行排序与安全性 | [`notes/03-mpi.md`](notes/03-mpi.md) | [`exam/03-mpi-checklist.md`](exam/03-mpi-checklist.md) |
 | 04 | `04-Pthreads.pdf` | 用 Pthreads 进行共享内存编程：Pthreads 基础、线程创建与回收、临界区、busy-waiting、mutex、semaphore、barrier、condition variable、read-write lock、cache coherence、false sharing、thread safety | [`notes/04-pthreads.md`](notes/04-pthreads.md) | [`exam/04-pthreads-checklist.md`](exam/04-pthreads-checklist.md) |
+| 06 | `06-Development.pdf` | 并行程序开发：N-body 求解器、TSP 树搜索、Foster 方法、OpenMP/Pthreads/MPI 并行化、动态负载划分与分布式终止检测 | [`notes/06-development.md`](notes/06-development.md) | [`exam/06-development-checklist.md`](exam/06-development-checklist.md) |
 
 ## 课程总览
 
@@ -125,6 +126,27 @@
 - cache coherence 与 false sharing：缓存一致性以 cache line 为单位，多个线程写同一 cache line 中不同变量也会拖慢性能。
 - thread safety：`strtok` 因 static cached state 非线程安全，多线程应使用 `strtok_r`；`random`、`localtime` 也可能不安全。
 
+第 6 讲 `06-Development.pdf` 是并行程序开发篇，需要重点掌握：
+
+- N-body problem 的输入输出，以及 basic solver 串行伪代码。
+- 万有引力公式、总力公式、牛顿第二定律与 Euler's Method 更新。
+- basic solver 与 reduced solver 的差异：计算量、通信复杂度和 race condition。
+- OpenMP basic solver 中两个内部循环为什么无 race。
+- OpenMP reduced solver 中 `critical`、per-particle lock、two-phase local forces 三种方案的取舍。
+- block partition 与 cyclic partition 在 reduced first phase 中的负载均衡差异。
+- Pthreads 版本中 private/local、global/shared、手动循环划分、显式 barrier。
+- MPI basic solver 的 `Allgather local positions into global pos array`。
+- MPI reduced solver 的 ring pass algorithm 及性能结论。
+- TSP 是 NP-complete，串行 DFS / 非递归 DFS / `NO_CITY` marker / tour-copy stack。
+- best tour 更新的 `lock + test again` 模式。
+- Pthreads/OpenMP tree search 的 static 与 dynamic partitioning。
+- OpenMP emulated condition wait 是 busy-waiting。
+- MPI static TSP 中 `MPI_Scatterv`、`MPI_Gatherv`、`MPI_Iprobe` 和 `NEW_COST_TAG`。
+- MPI 四种 send mode：`MPI_Send`、`MPI_Ssend`、`MPI_Rsend`、`MPI_Bsend`。
+- MPI dynamic partitioning 中 work request、`MPI_Pack`、distributed termination detection。
+- `oow` 副本终止检测为什么会错，以及 energy conservation termination detection。
+- 最终 API 选择：内存需求、通信量、shared/distributed memory、OpenMP vs Pthreads 同步复杂度。
+
 ## 期末复习重点提醒
 
 - **期末考试占 60%**。
@@ -143,14 +165,16 @@ parallel-theory/
 │   ├── 02-parallel-hw-sw-part1.md
 │   ├── 02-parallel-hw-sw-part2.md
 │   ├── 03-mpi.md
-│   └── 04-pthreads.md
+│   ├── 04-pthreads.md
+│   └── 06-development.md
 └── exam/
     ├── 00-overview-checklist.md
     ├── 01-why-parallel-checklist.md
     ├── 02-parallel-hw-sw-part1-checklist.md
     ├── 02-parallel-hw-sw-part2-checklist.md
     ├── 03-mpi-checklist.md
-    └── 04-pthreads-checklist.md
+    ├── 04-pthreads-checklist.md
+    └── 06-development-checklist.md
 ```
 
 ## 后续整理规范
