@@ -19,6 +19,7 @@
 | 02b | `3_parallel_hw_sw_part2.pdf` | 并行硬件和并行软件：Flynn 分类法、SIMD/SIMT、MIMD 共享/分布式内存、MPP/COW、互连网络、Cache coherence、False sharing | [`notes/02-parallel-hw-sw-part2.md`](notes/02-parallel-hw-sw-part2.md) | [`exam/02-parallel-hw-sw-part2-checklist.md`](exam/02-parallel-hw-sw-part2-checklist.md) |
 | 03 | `03-MPI.pdf` | 用 MPI 进行分布式内存编程：MPI 基础、点对点通信、梯形积分、集合通信、数据分布、派生数据类型、性能评价、并行排序与安全性 | [`notes/03-mpi.md`](notes/03-mpi.md) | [`exam/03-mpi-checklist.md`](exam/03-mpi-checklist.md) |
 | 04 | `04-Pthreads.pdf` | 用 Pthreads 进行共享内存编程：Pthreads 基础、线程创建与回收、临界区、busy-waiting、mutex、semaphore、barrier、condition variable、read-write lock、cache coherence、false sharing、thread safety | [`notes/04-pthreads.md`](notes/04-pthreads.md) | [`exam/04-pthreads-checklist.md`](exam/04-pthreads-checklist.md) |
+| 05 | `CUDA-4.pdf` | GPU Programming with CUDA：CUDA 内存结构、线程组织与数据组织、CUDA 内存模型、全局/常量/只读/纹理/共享内存、合并访问、bank conflict | [`notes/05-cuda-memory.md`](notes/05-cuda-memory.md) | [`exam/05-cuda-memory-checklist.md`](exam/05-cuda-memory-checklist.md) |
 | 06 | `06-Development.pdf` | 并行程序开发：N-body 求解器、TSP 树搜索、Foster 方法、OpenMP/Pthreads/MPI 并行化、动态负载划分与分布式终止检测 | [`notes/06-development.md`](notes/06-development.md) | [`exam/06-development-checklist.md`](exam/06-development-checklist.md) |
 
 ## 课程总览
@@ -126,6 +127,36 @@
 - cache coherence 与 false sharing：缓存一致性以 cache line 为单位，多个线程写同一 cache line 中不同变量也会拖慢性能。
 - thread safety：`strtok` 因 static cached state 非线程安全，多线程应使用 `strtok_r`；`random`、`localtime` 也可能不安全。
 
+第 5 讲 `CUDA-4.pdf` 是 CUDA 内存结构篇，需要重点掌握：
+
+- CUDA 线程组织与数据组织可以互相独立：二维矩阵可用一维连续数组存储，二维 grid/block 不一定最高效。
+- 矩阵相加中二维写法的 `x/y` 全局坐标、`dim3 block/grid`、边界判断，以及一维 `tid<n*m` 写法。
+- 二级指针 `int **A` 只是访问方式，真实数据常是连续 `A_data`；`A[y][x]` 会增加内存访问次数。
+- 局部性原则：时间局部性、空间局部性，以及多级内存层次结构的目的。
+- CUDA 内存模型：每线程寄存器/本地内存，每 block 共享内存，所有线程全局/常量/纹理内存。
+- CUDA 变量修饰符：无修饰符变量、无修饰符数组、`__shared__`、`__device__`、`__constant__` 的存储器、作用域、生存周期。
+- 本地内存 local memory 的触发条件：未知索引本地数组、大本地数组、寄存器放不下的变量；物理上与全局内存同区域。
+- 不同 GPU 架构中 L1、共享内存、只读/纹理缓存组织不同；要用 `cudaGetDeviceProperties` 查询硬件。
+- 全局内存：动态 `cudaMalloc/cudaMemcpy/cudaFree` 与静态 `__device__`、`cudaMemcpyToSymbol/FromSymbol`。
+- unified memory：`cudaMallocManaged` 简化编程，但只是虚拟统一，仍需 PCIe/NVLINK，效率可能低于手动管理。
+- deep copy：含指针结构体需要拷贝外层结构和指针指向数据；可用 index + 连续数据数组减少拷贝复杂度。
+- 合并访问 coalesced access：warp 内线程访问连续 global memory 地址最有利；列优先访问可能无法合并。
+- 常量内存：少量只读数据、SM 常量缓存、`__constant__`、`cudaMemcpyToSymbol`、warp 同地址广播快、多地址串行慢。
+- 常量内存 vs 宏定义：宏定义适合编译后不再修改；常量内存适合运行时设置但 kernel 执行中不变。
+- 卷积适合常量内存：滤波器小，warp 内线程访问相同 filter 位置。
+- 只读缓存：`__ldg()` 与 `const __restrict__`；常量缓存适合统一读取，只读缓存适合分散读取。
+- 纹理内存：高维空间局部性、texture fetch units、绑定纹理/无绑定 texture object、`tex1Dfetch`、`tex2D`。
+- 纹理参数：Datatype、Type、ReadMode；二维绑定中 pitch 是内存对齐/行跨度，不是分配空间大小。
+- address mode：Clamp、Border、Wrap、Mirror；filter mode：Linear、Point。
+- 共享内存：片上、可编程缓存、block 内共享、显式载入/同步、不能同步不同 block。
+- stencil 一阶偏导：六阶中心差分、7 点窗口、朴素 `BDIM*6` global 读 vs 实际 `BDIM+6` 数据，shared memory + halo 优化。
+- `__syncthreads()` 必须放在 shared memory 装载之后、计算之前。
+- 矩阵乘法使用 shared memory tile，global memory traffic 潜在减少 `Width`。
+- shared memory 静态/动态分配：`__shared__ int smem[N]`、`extern __shared__ int smem[]`，以及 launch 第三个参数。
+- bank conflict：32 个 bank、同一 warp 内发生、多地址同 bank 串行、广播不冲突；步长 1 无冲突，步长 2 有 2-way，步长 3 无冲突。
+- char shared memory 例子：步长 0.25 旧规则下有冲突，可增大步长或重排 index；当前 CUDA multicast 使步长小于 1 时已无冲突。
+- 最终原则：全局/常量/只读/纹理/共享内存的选择取决于访问模式。
+
 第 6 讲 `06-Development.pdf` 是并行程序开发篇，需要重点掌握：
 
 - N-body problem 的输入输出，以及 basic solver 串行伪代码。
@@ -166,6 +197,7 @@ parallel-theory/
 │   ├── 02-parallel-hw-sw-part2.md
 │   ├── 03-mpi.md
 │   ├── 04-pthreads.md
+│   ├── 05-cuda-memory.md
 │   └── 06-development.md
 └── exam/
     ├── 00-overview-checklist.md
@@ -174,6 +206,7 @@ parallel-theory/
     ├── 02-parallel-hw-sw-part2-checklist.md
     ├── 03-mpi-checklist.md
     ├── 04-pthreads-checklist.md
+    ├── 05-cuda-memory-checklist.md
     └── 06-development-checklist.md
 ```
 
