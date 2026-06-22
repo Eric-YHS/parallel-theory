@@ -18,6 +18,7 @@
 | 02 | `2_parallel_hw_sw_part1(1).pdf` | 并行硬件和并行软件：von Neumann 架构、进程/线程/多任务、Cache、虚拟内存、ILP、硬件多线程、CPU/Core/Processor、并发与并行 | [`notes/02-parallel-hw-sw-part1.md`](notes/02-parallel-hw-sw-part1.md) | [`exam/02-parallel-hw-sw-part1-checklist.md`](exam/02-parallel-hw-sw-part1-checklist.md) |
 | 02b | `3_parallel_hw_sw_part2.pdf` | 并行硬件和并行软件：Flynn 分类法、SIMD/SIMT、MIMD 共享/分布式内存、MPP/COW、互连网络、Cache coherence、False sharing | [`notes/02-parallel-hw-sw-part2.md`](notes/02-parallel-hw-sw-part2.md) | [`exam/02-parallel-hw-sw-part2-checklist.md`](exam/02-parallel-hw-sw-part2-checklist.md) |
 | 03 | `03-MPI.pdf` | 用 MPI 进行分布式内存编程：MPI 基础、点对点通信、梯形积分、集合通信、数据分布、派生数据类型、性能评价、并行排序与安全性 | [`notes/03-mpi.md`](notes/03-mpi.md) | [`exam/03-mpi-checklist.md`](exam/03-mpi-checklist.md) |
+| 04 | `04-Pthreads.pdf` | 用 Pthreads 进行共享内存编程：Pthreads 基础、线程创建与回收、临界区、busy-waiting、mutex、semaphore、barrier、condition variable、read-write lock、cache coherence、false sharing、thread safety | [`notes/04-pthreads.md`](notes/04-pthreads.md) | [`exam/04-pthreads-checklist.md`](exam/04-pthreads-checklist.md) |
 
 ## 课程总览
 
@@ -104,6 +105,26 @@
 - 并行 odd-even transposition sort：phase、partner、`MPI_PROC_NULL`。
 - MPI 安全性：unsafe program、`MPI_Ssend`、ring communication deadlock、`MPI_Sendrecv`。
 
+第 4 讲 `04-Pthreads.pdf` 是 Pthreads 共享内存编程篇，需要重点掌握：
+
+- shared memory system：多个 CPU/core 经 interconnect 访问同一 memory。
+- process 与 thread 的区别：thread 是 light-weight process；同一进程内多线程共享全局变量。
+- POSIX Threads / Pthreads 的定义、适用系统、`pthread.h` 与 `-lpthread`。
+- Pthreads Hello World：`pthread_t`、`pthread_create`、线程函数 `void* f(void*)`、`pthread_join`。
+- `pthread_t` 是 opaque object；`pthread_create` 的 `attr_p` 本讲传 `NULL`。
+- 矩阵向量乘法的按行划分：`local_m`、`my_first_row`、`my_last_row`。
+- π 的 Leibniz 级数估计，以及多个线程更新共享 `sum` 产生 race condition。
+- critical section 的定义：更新共享资源且一次只能一个线程执行的代码块。
+- busy-waiting：用 flag + 空 while 控制顺序，但浪费 CPU，线程数大于 core 数时表现很差，且可能受编译器优化影响。
+- mutex：`pthread_mutex_t`，`pthread_mutex_init/lock/unlock/destroy`，只保证互斥，不保证顺序。
+- semaphore：`sem_t`，`sem_init/sem_wait/sem_post/sem_destroy`，不属于 Pthreads，需 `<semaphore.h>`；`pshared=0` 表示进程内线程共享。
+- producer-consumer / message sending：每线程一个 semaphore 初始为 0，发送后 `sem_post(dest)`，接收前 `sem_wait(my_rank)`。
+- barrier：所有线程到达同步点后才继续；可用于计时最慢线程和调试。
+- condition variable：总与 mutex 关联；`pthread_cond_wait` 会释放 mutex 并阻塞，被唤醒后重新获得 mutex。
+- read-write lock：`Member` 用读锁，`Insert/Delete` 用写锁；读多写少时优势明显，写多时接近单 mutex。
+- cache coherence 与 false sharing：缓存一致性以 cache line 为单位，多个线程写同一 cache line 中不同变量也会拖慢性能。
+- thread safety：`strtok` 因 static cached state 非线程安全，多线程应使用 `strtok_r`；`random`、`localtime` 也可能不安全。
+
 ## 期末复习重点提醒
 
 - **期末考试占 60%**。
@@ -121,13 +142,15 @@ parallel-theory/
 │   ├── 01-why-parallel.md
 │   ├── 02-parallel-hw-sw-part1.md
 │   ├── 02-parallel-hw-sw-part2.md
-│   └── 03-mpi.md
+│   ├── 03-mpi.md
+│   └── 04-pthreads.md
 └── exam/
     ├── 00-overview-checklist.md
     ├── 01-why-parallel-checklist.md
     ├── 02-parallel-hw-sw-part1-checklist.md
     ├── 02-parallel-hw-sw-part2-checklist.md
-    └── 03-mpi-checklist.md
+    ├── 03-mpi-checklist.md
+    └── 04-pthreads-checklist.md
 ```
 
 ## 后续整理规范
