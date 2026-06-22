@@ -11,9 +11,10 @@
 
 ## 已整理 PPT
 
-| 序号 | PPT / PDF | 主题 | 笔记 |
-|---|---|---|---|
-| 00 | `0_overview (1).pdf` | 课程简介、课程内容、教材、考核方式 | [`notes/00-overview.md`](notes/00-overview.md) |
+| 序号 | PPT / PDF | 主题 | 笔记 | 复习清单 |
+|---|---|---|---|---|
+| 00 | `0_overview (1).pdf` | 课程简介、课程内容、教材、考核方式 | [`notes/00-overview.md`](notes/00-overview.md) | [`exam/00-overview-checklist.md`](exam/00-overview-checklist.md) |
+| 01 | `1_why_parallel (1).pdf` | 为什么要并行计算、串行性能瓶颈、并行系统、数据并行/任务并行、并行框架与术语 | [`notes/01-why-parallel.md`](notes/01-why-parallel.md) | [`exam/01-why-parallel-checklist.md`](exam/01-why-parallel-checklist.md) |
 
 ## 课程总览
 
@@ -32,6 +33,21 @@
 7. 异构编程 CUDA 的基本知识和方法
 8. 典型的并行算法
 
+## 当前重点
+
+第 1 讲 `1_why_parallel (1).pdf` 是整门课的动机篇，需要重点掌握：
+
+- 串行程序性能公式：`Execution time = Instructions/Program × Cycles/Instruction × Time/Cycle`。
+- `Performance ∝ Clock Rate / CPI`。
+- 频率缩放结束、ILP 依赖墙、Moore's Law 和 Dennard scaling 的失效。
+- Power Density Wall / Thermal Wall 与多核时代的到来。
+- 为什么串行程序通常不能自动受益于多核。
+- 为什么自动并行化困难，很多时候要重新设计并行算法。
+- 求和例子中 `O(p)` 的 master 汇总和 `O(ln p)` 的树形归约。
+- 数据并行、任务并行、communication、load balancing、synchronization。
+- MPI、OpenMP、Pthreads、CUDA 与共享内存/分布式内存/混合系统的对应关系。
+- concurrent、parallel、distributed 三个术语的区别。
+
 ## 期末复习重点提醒
 
 - **期末考试占 60%**。
@@ -45,9 +61,11 @@
 parallel-theory/
 ├── README.md
 ├── notes/
-│   └── 00-overview.md
+│   ├── 00-overview.md
+│   └── 01-why-parallel.md
 └── exam/
-    └── 00-overview-checklist.md
+    ├── 00-overview-checklist.md
+    └── 01-why-parallel-checklist.md
 ```
 
 ## 后续整理规范
@@ -55,11 +73,11 @@ parallel-theory/
 后续每加入一份 PPT，建议按以下格式命名：
 
 ```text
-notes/01-xxx.md
 notes/02-xxx.md
+notes/03-xxx.md
 ...
-exam/01-xxx-checklist.md
 exam/02-xxx-checklist.md
+exam/03-xxx-checklist.md
 ...
 ```
 
@@ -71,3 +89,4 @@ exam/02-xxx-checklist.md
 4. 术语表
 5. 复习清单
 6. 容易漏掉的细节
+7. 逐页覆盖表
