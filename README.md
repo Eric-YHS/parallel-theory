@@ -16,6 +16,7 @@
 | 00 | `0_overview (1).pdf` | 课程简介、课程内容、教材、考核方式 | [`notes/00-overview.md`](notes/00-overview.md) | [`exam/00-overview-checklist.md`](exam/00-overview-checklist.md) |
 | 01 | `1_why_parallel (1).pdf` | 为什么要并行计算、串行性能瓶颈、并行系统、数据并行/任务并行、并行框架与术语 | [`notes/01-why-parallel.md`](notes/01-why-parallel.md) | [`exam/01-why-parallel-checklist.md`](exam/01-why-parallel-checklist.md) |
 | 02 | `2_parallel_hw_sw_part1(1).pdf` | 并行硬件和并行软件：von Neumann 架构、进程/线程/多任务、Cache、虚拟内存、ILP、硬件多线程、CPU/Core/Processor、并发与并行 | [`notes/02-parallel-hw-sw-part1.md`](notes/02-parallel-hw-sw-part1.md) | [`exam/02-parallel-hw-sw-part1-checklist.md`](exam/02-parallel-hw-sw-part1-checklist.md) |
+| 02b | `3_parallel_hw_sw_part2.pdf` | 并行硬件和并行软件：Flynn 分类法、SIMD/SIMT、MIMD 共享/分布式内存、MPP/COW、互连网络、Cache coherence、False sharing | [`notes/02-parallel-hw-sw-part2.md`](notes/02-parallel-hw-sw-part2.md) | [`exam/02-parallel-hw-sw-part2-checklist.md`](exam/02-parallel-hw-sw-part2-checklist.md) |
 | 03 | `03-MPI.pdf` | 用 MPI 进行分布式内存编程：MPI 基础、点对点通信、梯形积分、集合通信、数据分布、派生数据类型、性能评价、并行排序与安全性 | [`notes/03-mpi.md`](notes/03-mpi.md) | [`exam/03-mpi-checklist.md`](exam/03-mpi-checklist.md) |
 
 ## 课程总览
@@ -67,6 +68,23 @@
 - 单进程可通过多线程运行在多个 core；单线程不能同时运行在多个 core，但可迁移并可利用 ILP。
 - concurrent 与 parallel 的区别：in progress at the same time vs executing simultaneously。
 
+第 2 讲下半部分 `3_parallel_hw_sw_part2.pdf` 是并行系统结构篇，需要重点掌握：
+
+- Flynn 分类法：SISD、SIMD、MISD、MIMD 的指令流/数据流数量和例子。
+- SIMD 的数据级并行、阵列计算机、向量计算机，以及向量寄存器、interleaved memory、strided access、scatter/gather。
+- SIMT 与 SIMD 的区别，以及 GPU 为什么不是纯 SIMD。
+- MIMD 按内存组织方式分为 shared memory 和 distributed memory。
+- Shared memory 中 CSM/SMP/UMA 与 DSM/NUMA、ncNUMA、ccNUMA 的区别。
+- Distributed memory 中 MPP 与 COW/WSC 的结构和应用差异。
+- COW vs HPC：通信网络/芯片、并行粒度、负载模式的区别。
+- 互连网络 ICN 的四个范围：WAN、LAN、SAN、On-Chip Network。
+- 拓扑指标：diameter、average distance、degree、bisection width、bisection bandwidth。
+- 共享内存互连中的 bus interconnect 与 switched interconnect / crossbar。
+- 分布式内存互连中的 direct interconnect、indirect interconnect、ring、toroidal mesh、hypercube、omega network。
+- 通信公式：`Message transmission time = l + n / b`。
+- Cache coherence problem、cache coherence protocol、I/S/M/O/F 状态、snooping、directory-based coherence。
+- False sharing：不同数组元素落在同一 cache line 时导致不必要一致性开销。
+
 第 3 讲 `03-MPI.pdf` 是 MPI 分布式内存编程篇，需要重点掌握：
 
 - distributed memory 与 shared memory 的结构差异，以及 MPI 的消息传递模型。
@@ -102,11 +120,13 @@ parallel-theory/
 │   ├── 00-overview.md
 │   ├── 01-why-parallel.md
 │   ├── 02-parallel-hw-sw-part1.md
+│   ├── 02-parallel-hw-sw-part2.md
 │   └── 03-mpi.md
 └── exam/
     ├── 00-overview-checklist.md
     ├── 01-why-parallel-checklist.md
     ├── 02-parallel-hw-sw-part1-checklist.md
+    ├── 02-parallel-hw-sw-part2-checklist.md
     └── 03-mpi-checklist.md
 ```
 
